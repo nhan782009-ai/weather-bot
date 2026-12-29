@@ -5,8 +5,16 @@ from datetime import datetime, timezone, timedelta
 WEBHOOK_URL = os.environ["DISCORD_WEBHOOK_URL"]
 
 # Tọa độ TP. Hồ Chí Minh
-LAT, LON = 10.8231, 106.6297
-URL = f"https://open-meteo.com{LAT}&longitude={LON}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FHo_Chi_Minh&forecast_days=1"
+LAT = 10.8231
+LON = 106.6297
+
+params = {
+    "latitude": LAT,
+    "longitude": LON,
+    "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "forecast_days": 1
+}
 
 WEATHER_DESC = {
     0: "Trời quang mây ☀️",
@@ -29,7 +37,7 @@ WEATHER_DESC = {
     99: "Dông mạnh kèm mưa đá ⛈️",
 }
 
-res = requests.get(URL, timeout=15).json()
+res = requests.get("https://open-meteo.com", params=params, timeout=15).json()
 daily = res["daily"]
 
 code = daily["weather_code"][0]
