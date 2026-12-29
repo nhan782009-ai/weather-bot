@@ -37,7 +37,9 @@ WEATHER_DESC = {
     99: "Dông mạnh kèm mưa đá ⛈️",
 }
 
-res = requests.get("https://open-meteo.com", params=params, timeout=15).json()
+api_url = "https://" + "https://open-meteo.com" + "/v1/forecast"
+res = requests.get(api_url, params=params, timeout=15).json()
+
 daily = res["daily"]
 
 code = daily["weather_code"][0]
