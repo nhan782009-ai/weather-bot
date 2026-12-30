@@ -40,8 +40,8 @@ WEATHER_DESC = {
 host = "api" + "." + "open" + "-" + "meteo" + "." + "com"
 url = "https://" + host + "/v1/forecast"
 
-res = requests.get(url, params=params, timeout=15).json()
-daily = res["daily"]
+resp = requests.post(WEBHOOK_URL, json={"content": message}, timeout=15)
+resp.raise_for_status()
 
 code = daily["weather_code"][0]
 t_min = daily["temperature_2m_min"][0]
