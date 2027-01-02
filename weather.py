@@ -25,9 +25,11 @@ WEATHER_DESC = {
     99: "Dông mạnh kèm mưa đá ⛈️",
 }
 
+# Danh sách 3 khu vực kèm mã màu viền riêng cho từng khung
 LOCATIONS = [
-    {"name": "Mang Yang, Gia Lai", "lat": 14.0333, "lon": 108.3167},
-    {"name": "TP. Hồ Chí Minh", "lat": 10.8231, "lon": 106.6297},
+    {"name": "🏔️ Mang Yang, Gia Lai", "lat": 14.0333, "lon": 108.3167, "color": 3066993},   # Xanh lá
+    {"name": "🏙️ TP. Hồ Chí Minh", "lat": 10.8231, "lon": 106.6297, "color": 3447003},     # Xanh dương
+    {"name": "🌲 Lâm Đồng (Đà Lạt)", "lat": 11.9404, "lon": 108.4583, "color": 10181046},  # Tím
 ]
 
 host = "api" + "." + "open" + "-" + "meteo" + "." + "com"
@@ -36,7 +38,7 @@ url = "https://" + host + "/v1/forecast"
 vn_now = datetime.now(timezone(timedelta(hours=7)))
 date_str = vn_now.strftime("%d/%m/%Y")
 
-lines = [f"📅 **Dự báo thời tiết hôm nay ({date_str})**"]
+embeds = []
 
 for loc in LOCATIONS:
     params = {
@@ -55,14 +57,22 @@ for loc in LOCATIONS:
     rain_prob = daily["precipitation_probability_max"][0]
     desc = WEATHER_DESC.get(code, "Thời tiết biến đổi 🌤️")
 
-    lines.append(
-        f"\n📍 **{loc['name']}**\n"
-        f"• **Tình trạng:** {desc}\n"
-        f"• **Nhiệt độ:** {t_min}°C – {t_max}°C\n"
-        f"• **Khả năng mưa:** {rain_prob}%"
-    )
+    # Tạo mỗi khu vực thành 1 khung Embed riêng
+    embeds.append({
+        "title": f"{loc['name']} • {date_str}",
+        "color": loc["color"],
+        "fields": [
+            {"name": "Tình trạng", "value": desc, "inline": True},
+            {"name": "Nhiệt độ", "value": f"{t_min}°C – {t_max}°C", "inline": True},
+            {"name": "Khả năng mưa", "value": f"{rain_prob}%", "inline": True},
+        ],
+        "footer": {"text": "Nguồn: Open-Meteo"}
+    })
 
-message = "\n".join(lines)
+payload = {
+    "content": f"📅 **Dự báo thời tiết hôm nay ({date_str})**",
+    "embeds": embeds
+}
 
-resp = requests.post(WEBHOOK_URL, json={"content": message}, timeout=15)
+resp = requests.post(WEBHOOK_URL, json=payload, timeout=15)
 resp.raise_for_status()
